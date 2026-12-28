@@ -1,0 +1,791 @@
+{
+  "task": "B站视频发布前潜力三档分流（优质 / 达标 / 待优化）",
+  "generated_at": "2026-12-24 17:34:45",
+  "labels": [
+    "优质",
+    "达标",
+    "待优化"
+  ],
+  "note": "发布前模型只用得到领域、标题、时长、发布时间（及可选形态），不含任何互动数据。",
+  "dataset": {
+    "total": 3200,
+    "train": 2560,
+    "test": 640,
+    "class_counts": {
+      "优质": 960,
+      "达标": 1280,
+      "待优化": 960
+    }
+  },
+  "model": {
+    "algorithm": "随机森林",
+    "cv": {
+      "name": "随机森林",
+      "accuracy": 0.4176,
+      "macro_f1": 0.3899,
+      "seconds": 1.8
+    },
+    "holdout": {
+      "accuracy": 0.4672,
+      "macro_f1": 0.4469,
+      "log_loss": 1.0399,
+      "confusion": [
+        [
+          50,
+          116,
+          26
+        ],
+        [
+          28,
+          162,
+          66
+        ],
+        [
+          11,
+          94,
+          87
+        ]
+      ],
+      "labels": [
+        "优质",
+        "达标",
+        "待优化"
+      ],
+      "per_class": [
+        {
+          "label": "优质",
+          "support": 192,
+          "recall": 0.2604,
+          "precision": 0.5618
+        },
+        {
+          "label": "达标",
+          "support": 256,
+          "recall": 0.6328,
+          "precision": 0.4355
+        },
+        {
+          "label": "待优化",
+          "support": 192,
+          "recall": 0.4531,
+          "precision": 0.486
+        }
+      ]
+    }
+  },
+  "cv_table": [
+    {
+      "name": "逻辑回归",
+      "accuracy": 0.4094,
+      "macro_f1": 0.3668,
+      "seconds": 0.1
+    },
+    {
+      "name": "随机森林",
+      "accuracy": 0.4176,
+      "macro_f1": 0.3899,
+      "seconds": 1.8
+    },
+    {
+      "name": "极端随机树",
+      "accuracy": 0.4102,
+      "macro_f1": 0.3874,
+      "seconds": 1.3
+    },
+    {
+      "name": "梯度提升树",
+      "accuracy": 0.4,
+      "macro_f1": 0.3896,
+      "seconds": 3.8
+    }
+  ],
+  "majority_baseline": 0.4,
+  "features": [
+    "cat_数码",
+    "cat_美食",
+    "cat_游戏",
+    "cat_美妆",
+    "cat_健身",
+    "cat_旅行",
+    "cat_科普",
+    "cat_影视解说",
+    "log_duration",
+    "title_len",
+    "title_digit_count",
+    "form_strength",
+    "has_digit",
+    "has_question",
+    "has_exclaim",
+    "has_bracket",
+    "has_list_num",
+    "has_pipe",
+    "fmt_教程攻略",
+    "fmt_清单盘点",
+    "fmt_测评开箱",
+    "fmt_科普讲解",
+    "fmt_探店日常",
+    "fmt_资讯热点",
+    "pub_hour",
+    "pub_weekday",
+    "is_weekend"
+  ],
+  "feature_names": {
+    "cat_数码": "领域：数码",
+    "cat_美食": "领域：美食",
+    "cat_游戏": "领域：游戏",
+    "cat_美妆": "领域：美妆",
+    "cat_健身": "领域：健身",
+    "cat_旅行": "领域：旅行",
+    "cat_科普": "领域：科普",
+    "cat_影视解说": "领域：影视解说",
+    "log_duration": "时长（对数）",
+    "title_len": "标题字数",
+    "title_digit_count": "标题数字个数",
+    "form_strength": "标题吸睛符号数",
+    "has_digit": "标题含数字",
+    "has_question": "标题含问句",
+    "has_exclaim": "标题含感叹/强调",
+    "has_bracket": "标题含括号标签",
+    "has_list_num": "标题含数量词（3个/5种）",
+    "has_pipe": "标题含分隔符",
+    "fmt_教程攻略": "形态信号：教程攻略",
+    "fmt_清单盘点": "形态信号：清单盘点",
+    "fmt_测评开箱": "形态信号：测评开箱",
+    "fmt_科普讲解": "形态信号：科普讲解",
+    "fmt_探店日常": "形态信号：探店日常",
+    "fmt_资讯热点": "形态信号：资讯热点",
+    "pub_hour": "发布时间（小时）",
+    "pub_weekday": "发布星期几",
+    "is_weekend": "周末发布"
+  },
+  "importance": [
+    {
+      "feature": "log_duration",
+      "name": "时长（对数）",
+      "importance": 0.06145,
+      "std": 0.00698
+    },
+    {
+      "feature": "cat_影视解说",
+      "name": "领域：影视解说",
+      "importance": 0.03071,
+      "std": 0.00844
+    },
+    {
+      "feature": "has_bracket",
+      "name": "标题含括号标签",
+      "importance": 0.02758,
+      "std": 0.01033
+    },
+    {
+      "feature": "title_len",
+      "name": "标题字数",
+      "importance": 0.02687,
+      "std": 0.01026
+    },
+    {
+      "feature": "form_strength",
+      "name": "标题吸睛符号数",
+      "importance": 0.02358,
+      "std": 0.00717
+    },
+    {
+      "feature": "cat_游戏",
+      "name": "领域：游戏",
+      "importance": 0.016,
+      "std": 0.00481
+    },
+    {
+      "feature": "pub_weekday",
+      "name": "发布星期几",
+      "importance": 0.01516,
+      "std": 0.00792
+    },
+    {
+      "feature": "has_pipe",
+      "name": "标题含分隔符",
+      "importance": 0.01426,
+      "std": 0.006
+    },
+    {
+      "feature": "cat_美食",
+      "name": "领域：美食",
+      "importance": 0.01233,
+      "std": 0.00347
+    },
+    {
+      "feature": "fmt_教程攻略",
+      "name": "形态信号：教程攻略",
+      "importance": 0.01172,
+      "std": 0.00457
+    },
+    {
+      "feature": "pub_hour",
+      "name": "发布时间（小时）",
+      "importance": 0.01168,
+      "std": 0.0081
+    },
+    {
+      "feature": "cat_健身",
+      "name": "领域：健身",
+      "importance": 0.01,
+      "std": 0.00501
+    },
+    {
+      "feature": "cat_科普",
+      "name": "领域：科普",
+      "importance": 0.00739,
+      "std": 0.00372
+    },
+    {
+      "feature": "title_digit_count",
+      "name": "标题数字个数",
+      "importance": 0.00651,
+      "std": 0.00686
+    },
+    {
+      "feature": "has_exclaim",
+      "name": "标题含感叹/强调",
+      "importance": 0.00598,
+      "std": 0.00493
+    },
+    {
+      "feature": "fmt_清单盘点",
+      "name": "形态信号：清单盘点",
+      "importance": 0.00519,
+      "std": 0.00331
+    },
+    {
+      "feature": "cat_数码",
+      "name": "领域：数码",
+      "importance": 0.00424,
+      "std": 0.00431
+    },
+    {
+      "feature": "has_digit",
+      "name": "标题含数字",
+      "importance": 0.00312,
+      "std": 0.00563
+    },
+    {
+      "feature": "has_list_num",
+      "name": "标题含数量词（3个/5种）",
+      "importance": 0.00271,
+      "std": 0.00219
+    },
+    {
+      "feature": "fmt_科普讲解",
+      "name": "形态信号：科普讲解",
+      "importance": 0.00258,
+      "std": 0.00337
+    },
+    {
+      "feature": "fmt_探店日常",
+      "name": "形态信号：探店日常",
+      "importance": 0.00244,
+      "std": 0.00428
+    },
+    {
+      "feature": "is_weekend",
+      "name": "周末发布",
+      "importance": 0.00113,
+      "std": 0.00417
+    },
+    {
+      "feature": "has_question",
+      "name": "标题含问句",
+      "importance": 0.00095,
+      "std": 0.00626
+    },
+    {
+      "feature": "fmt_资讯热点",
+      "name": "形态信号：资讯热点",
+      "importance": 0.00019,
+      "std": 0.00039
+    },
+    {
+      "feature": "cat_旅行",
+      "name": "领域：旅行",
+      "importance": -0.00181,
+      "std": 0.00545
+    },
+    {
+      "feature": "cat_美妆",
+      "name": "领域：美妆",
+      "importance": -0.00406,
+      "std": 0.00543
+    },
+    {
+      "feature": "fmt_测评开箱",
+      "name": "形态信号：测评开箱",
+      "importance": -0.00446,
+      "std": 0.00151
+    }
+  ],
+  "profiles": {
+    "健身": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 120,
+        "达标": 166,
+        "待优化": 114
+      },
+      "duration_sec": {
+        "p25": 32.8,
+        "median": 171.5,
+        "p75": 765.0,
+        "p10": 17.8,
+        "p90": 1805.2,
+        "low_median": 232.0
+      },
+      "title_len": {
+        "p25": 12.0,
+        "median": 20.0,
+        "p75": 32.2
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.3917,
+        "has_question": 0.15,
+        "has_exclaim": 0.3,
+        "has_bracket": 0.2583,
+        "has_list_num": 0.05,
+        "has_pipe": 0.1667
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.3509,
+        "has_question": 0.1754,
+        "has_exclaim": 0.2018,
+        "has_bracket": 0.1667,
+        "has_list_num": 0.0351,
+        "has_pipe": 0.0789
+      },
+      "form_share_good": {
+        "教程攻略": 0.0917,
+        "清单盘点": 0.0667,
+        "测评开箱": 0.025,
+        "科普讲解": 0.0167,
+        "探店日常": 0.1167,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.0875,
+        "清单盘点": 0.06,
+        "测评开箱": 0.03,
+        "科普讲解": 0.04,
+        "探店日常": 0.1025,
+        "资讯热点": 0.0
+      },
+      "peak_hours": [
+        18,
+        20,
+        21
+      ]
+    },
+    "影视解说": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 128,
+        "达标": 144,
+        "待优化": 128
+      },
+      "duration_sec": {
+        "p25": 1762.2,
+        "median": 4980.0,
+        "p75": 24047.5,
+        "p10": 832.9,
+        "p90": 60975.0,
+        "low_median": 1470.0
+      },
+      "title_len": {
+        "p25": 24.0,
+        "median": 32.0,
+        "p75": 39.0
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.5234,
+        "has_question": 0.0859,
+        "has_exclaim": 0.4922,
+        "has_bracket": 0.8047,
+        "has_list_num": 0.0547,
+        "has_pipe": 0.0859
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.3672,
+        "has_question": 0.125,
+        "has_exclaim": 0.4922,
+        "has_bracket": 0.6094,
+        "has_list_num": 0.0234,
+        "has_pipe": 0.0156
+      },
+      "form_share_good": {
+        "教程攻略": 0.0156,
+        "清单盘点": 0.1016,
+        "测评开箱": 0.0,
+        "科普讲解": 0.0156,
+        "探店日常": 0.0234,
+        "资讯热点": 0.0078
+      },
+      "form_share_all": {
+        "教程攻略": 0.01,
+        "清单盘点": 0.06,
+        "测评开箱": 0.005,
+        "科普讲解": 0.04,
+        "探店日常": 0.0175,
+        "资讯热点": 0.0025
+      },
+      "peak_hours": [
+        11,
+        17,
+        12
+      ]
+    },
+    "数码": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 107,
+        "达标": 174,
+        "待优化": 119
+      },
+      "duration_sec": {
+        "p25": 247.5,
+        "median": 498.0,
+        "p75": 855.5,
+        "p10": 159.4,
+        "p90": 1703.8,
+        "low_median": 366.0
+      },
+      "title_len": {
+        "p25": 24.5,
+        "median": 31.0,
+        "p75": 43.5
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.7196,
+        "has_question": 0.4206,
+        "has_exclaim": 0.5047,
+        "has_bracket": 0.2617,
+        "has_list_num": 0.0187,
+        "has_pipe": 0.0935
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.6303,
+        "has_question": 0.3782,
+        "has_exclaim": 0.3782,
+        "has_bracket": 0.1933,
+        "has_list_num": 0.0336,
+        "has_pipe": 0.0252
+      },
+      "form_share_good": {
+        "教程攻略": 0.1215,
+        "清单盘点": 0.0935,
+        "测评开箱": 0.215,
+        "科普讲解": 0.0935,
+        "探店日常": 0.0187,
+        "资讯热点": 0.028
+      },
+      "form_share_all": {
+        "教程攻略": 0.0625,
+        "清单盘点": 0.12,
+        "测评开箱": 0.2175,
+        "科普讲解": 0.065,
+        "探店日常": 0.0425,
+        "资讯热点": 0.0375
+      },
+      "peak_hours": [
+        19,
+        17,
+        18
+      ]
+    },
+    "旅行": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 111,
+        "达标": 173,
+        "待优化": 116
+      },
+      "duration_sec": {
+        "p25": 432.5,
+        "median": 1246.0,
+        "p75": 2463.5,
+        "p10": 134.0,
+        "p90": 4133.0,
+        "low_median": 757.5
+      },
+      "title_len": {
+        "p25": 18.5,
+        "median": 27.0,
+        "p75": 37.5
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.4234,
+        "has_question": 0.1802,
+        "has_exclaim": 0.2342,
+        "has_bracket": 0.2252,
+        "has_list_num": 0.018,
+        "has_pipe": 0.3694
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.2931,
+        "has_question": 0.1552,
+        "has_exclaim": 0.319,
+        "has_bracket": 0.1897,
+        "has_list_num": 0.0345,
+        "has_pipe": 0.1379
+      },
+      "form_share_good": {
+        "教程攻略": 0.045,
+        "清单盘点": 0.018,
+        "测评开箱": 0.036,
+        "科普讲解": 0.027,
+        "探店日常": 0.5676,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.0325,
+        "清单盘点": 0.035,
+        "测评开箱": 0.04,
+        "科普讲解": 0.0425,
+        "探店日常": 0.5425,
+        "资讯热点": 0.0075
+      },
+      "peak_hours": [
+        18,
+        17,
+        19
+      ]
+    },
+    "游戏": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 134,
+        "达标": 140,
+        "待优化": 126
+      },
+      "duration_sec": {
+        "p25": 120.8,
+        "median": 410.0,
+        "p75": 1870.8,
+        "p10": 64.9,
+        "p90": 5035.7,
+        "low_median": 266.0
+      },
+      "title_len": {
+        "p25": 20.0,
+        "median": 28.5,
+        "p75": 38.5
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.2313,
+        "has_question": 0.2313,
+        "has_exclaim": 0.4701,
+        "has_bracket": 0.5746,
+        "has_list_num": 0.0299,
+        "has_pipe": 0.0149
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.1825,
+        "has_question": 0.2143,
+        "has_exclaim": 0.4683,
+        "has_bracket": 0.2143,
+        "has_list_num": 0.0397,
+        "has_pipe": 0.0079
+      },
+      "form_share_good": {
+        "教程攻略": 0.0522,
+        "清单盘点": 0.0448,
+        "测评开箱": 0.0149,
+        "科普讲解": 0.0373,
+        "探店日常": 0.0299,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.035,
+        "清单盘点": 0.0575,
+        "测评开箱": 0.015,
+        "科普讲解": 0.0575,
+        "探店日常": 0.0325,
+        "资讯热点": 0.0
+      },
+      "peak_hours": [
+        18,
+        17,
+        19
+      ]
+    },
+    "科普": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 124,
+        "达标": 158,
+        "待优化": 118
+      },
+      "duration_sec": {
+        "p25": 362.8,
+        "median": 1031.5,
+        "p75": 2163.2,
+        "p10": 198.0,
+        "p90": 10507.8,
+        "low_median": 311.0
+      },
+      "title_len": {
+        "p25": 16.0,
+        "median": 22.5,
+        "p75": 32.0
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.3548,
+        "has_question": 0.4516,
+        "has_exclaim": 0.25,
+        "has_bracket": 0.379,
+        "has_list_num": 0.0806,
+        "has_pipe": 0.0887
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.2288,
+        "has_question": 0.4153,
+        "has_exclaim": 0.1949,
+        "has_bracket": 0.161,
+        "has_list_num": 0.0424,
+        "has_pipe": 0.0169
+      },
+      "form_share_good": {
+        "教程攻略": 0.1371,
+        "清单盘点": 0.0565,
+        "测评开箱": 0.0161,
+        "科普讲解": 0.2339,
+        "探店日常": 0.0242,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.0725,
+        "清单盘点": 0.075,
+        "测评开箱": 0.015,
+        "科普讲解": 0.34,
+        "探店日常": 0.02,
+        "资讯热点": 0.0025
+      },
+      "peak_hours": [
+        20,
+        19,
+        18
+      ]
+    },
+    "美妆": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 116,
+        "达标": 163,
+        "待优化": 121
+      },
+      "duration_sec": {
+        "p25": 248.5,
+        "median": 426.5,
+        "p75": 1042.0,
+        "p10": 92.5,
+        "p90": 2027.0,
+        "low_median": 365.0
+      },
+      "title_len": {
+        "p25": 15.0,
+        "median": 20.0,
+        "p75": 28.0
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.2586,
+        "has_question": 0.1121,
+        "has_exclaim": 0.3793,
+        "has_bracket": 0.1897,
+        "has_list_num": 0.0086,
+        "has_pipe": 0.2586
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.2066,
+        "has_question": 0.1405,
+        "has_exclaim": 0.2645,
+        "has_bracket": 0.281,
+        "has_list_num": 0.0083,
+        "has_pipe": 0.1322
+      },
+      "form_share_good": {
+        "教程攻略": 0.1897,
+        "清单盘点": 0.0345,
+        "测评开箱": 0.0345,
+        "科普讲解": 0.0259,
+        "探店日常": 0.0603,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.1425,
+        "清单盘点": 0.06,
+        "测评开箱": 0.035,
+        "科普讲解": 0.035,
+        "探店日常": 0.105,
+        "资讯热点": 0.0025
+      },
+      "peak_hours": [
+        18,
+        20,
+        19
+      ]
+    },
+    "美食": {
+      "total": 400,
+      "tier_counts": {
+        "优质": 120,
+        "达标": 162,
+        "待优化": 118
+      },
+      "duration_sec": {
+        "p25": 159.0,
+        "median": 304.5,
+        "p75": 623.2,
+        "p10": 120.5,
+        "p90": 1095.5,
+        "low_median": 297.5
+      },
+      "title_len": {
+        "p25": 16.0,
+        "median": 21.0,
+        "p75": 30.0
+      },
+      "title_flag_share_good": {
+        "has_digit": 0.2417,
+        "has_question": 0.1333,
+        "has_exclaim": 0.35,
+        "has_bracket": 0.1083,
+        "has_list_num": 0.0333,
+        "has_pipe": 0.05
+      },
+      "title_flag_share_low": {
+        "has_digit": 0.1525,
+        "has_question": 0.161,
+        "has_exclaim": 0.3559,
+        "has_bracket": 0.1525,
+        "has_list_num": 0.0085,
+        "has_pipe": 0.0169
+      },
+      "form_share_good": {
+        "教程攻略": 0.0167,
+        "清单盘点": 0.05,
+        "测评开箱": 0.05,
+        "科普讲解": 0.0417,
+        "探店日常": 0.0917,
+        "资讯热点": 0.0
+      },
+      "form_share_all": {
+        "教程攻略": 0.0225,
+        "清单盘点": 0.0625,
+        "测评开箱": 0.0425,
+        "科普讲解": 0.0275,
+        "探店日常": 0.085,
+        "资讯热点": 0.0
+      },
+      "peak_hours": [
+        18,
+        17,
+        16
+      ]
+    }
+  }
+}

@@ -6,3 +6,10 @@ data_collect.log
 data/raw/
 .DS_Store
 Thumbs.db
+
+# 大模型文件不入库（start.bat / python train.py / python prescreen.py train 可重新生成）
+artifacts/*.joblib
+
+# 报告排版临时截图
+research/report/_*.png
+research/report/_*.pdf
