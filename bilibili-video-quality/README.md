@@ -172,11 +172,12 @@ DEFAULT_KEYWORD = "健身"          # 例如："数码" / "健身" / "科普"
 ```bash
 python research/run_experiment.py        # 一键复现核心指标 → research/data/results.json
 python research/split_ownership.py       # 3,200 条中按领域分层抽两人各 600 条交底底稿 + 全量质检（不改原文件）
+python research/fairness_audit.py        # 测试集按领域/基准来源的公平性审计 + 置信度校准
 python research/blind_test_score.py      # 盲测填完后汇总（人工 vs 模型辅助）
 python research/build_report.py          # 重新生成 评测与审计报告.pdf / 汇报演示.pdf
 ```
 
-**两人数据交底底稿**：`research/split_ownership.py` 从 3,200 条里按「领域 × 时段 × 是否满 7 天」分层，给成员 A、成员 B 各抽 **600 条**（8 领域各 75 条；重复标题同组归同一人），输出在 `research/ownership/`。**原始文件 `data/bilibili_videos.csv` 一个字节不改**，这 1,200 条只是两人数据审核的交底底稿，**不切碎训练数据**（模型仍用全量 1,794 条入模样本）。
+**两人数据交底底稿**：`research/split_ownership.py` 从 3,200 条里按「领域 × 时段 × 是否满 7 天」分层，给成员 A、成员 B 各抽 **600 条**（8 领域各 75 条；重复标题同组归同一人），输出在 `research/ownership/`。**原始文件 `data/bilibili_videos.csv` 一个字节不改**，这 1,200 条只是两人数据审核的交底底稿，**不切碎训练数据**（模型仍用全量 1,794 条入模样本）。公平性审计在 `research/fairness/`。
 
 完整口径、字段、性能、公平性审计、错例与边界见根目录 `DATA_CARD.md`、`MODEL_CARD.md`、`REFORMS精简自查清单.md`、`research/error_review/错例与边界清单.md`；报告 `research/report/评测与审计报告.pdf`。
 
@@ -205,11 +206,14 @@ bilibili-video-quality/
 │  ├─ common.py              标签口径 / 历史基准 / 发布前特征 / 脱敏
 │  ├─ run_experiment.py      一键复现（三档对照、代价阈值、分组审计、错例导出）
 │  ├─ split_ownership.py     从 3,200 条抽两人各 600 条交底底稿 + 质检标记（原文件不动）
+│  ├─ fairness_audit.py      按领域/基准来源的公平性审计 + bootstrap + 置信度校准
 │  ├─ make_blind_test.py     生成 20 条盲测包（阶段B不预填模型建议）
+│  ├─ blind_reveal.py        阶段A锁定（SHA256）后才启封模型建议，防止提前看到
 │  ├─ blind_test_score.py    汇总盲测（人工 vs 模型辅助）
 │  ├─ build_report.py        生成报告/演示 PDF
 │  ├─ data/                  脱敏分析表、results.json、运行日志
 │  ├─ ownership/             成员A/B 各600条交底底稿、全量质检标记、审计汇总
+│  ├─ fairness/              分组公平性审计表、校准表、审计说明
 │  ├─ blind_test/            20 条匿名盲测、阶段 A/B 记录表、保密答案、操作说明
 │  ├─ error_review/          20 条错例、测试集预测明细、错例与边界清单.md
 │  └─ report/                评测与审计报告.pdf、汇报演示.pdf
