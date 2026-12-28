@@ -2,6 +2,15 @@
 
 **shijiexi 与 Zxz124 的协作项目**：分工、任务与进度都在这里。
 
+## 项目内容
+
+| 目录 | 说明 |
+| --- | --- |
+| [`bilibili-video-quality/`](bilibili-video-quality/) | 视界诊断 · B站视频内容质量诊断器（优质 / 达标 / 待优化）——课程作业，网页版 + 终端版，说明见目录内 [README](bilibili-video-quality/README.md) 与 [使用说明](bilibili-video-quality/使用说明_先看我.txt) |
+
+> 运行方式：电脑装好 Python 3.10+，进入 `bilibili-video-quality/` 双击 `start-cli.bat`（终端版）或 `start.bat`（网页版），首次运行会自动建环境、装依赖、训练模型。
+
+
 ## 成员与分工
 
 | 成员 | GitHub | 角色 | 主要负责 | 交付物 |
