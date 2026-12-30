@@ -35,7 +35,7 @@
         <p>对标岗位：新媒体内容运营 / 选题编辑（B站内容方向）　招聘启事来源：______（提交前补链接）</p>
         <p>GitHub 仓库：______（提交前补链接）</p>
         <p>复现命令：<code>python research/run_experiment.py</code>（核心指标）</p>
-        <p>报告日期：2026-12-27</p>
+        <p>报告日期：2026-12-30（20 条盲测实测于当日完成）</p>
       </div>
       <div class="callout">
         <b>先说结论：</b>发布前信息（领域、时长、时段、形态、标题文本、账号历史基准）只能做<b>低置信初筛</b>：
@@ -189,10 +189,41 @@
     样本较少的子群（如 ≥3 条历史 n=77）差异只作方向参考。</p>
 
     <h2>6　20 条纯人工 vs 模型辅助盲测</h2>
-    <div class="pending"><b>⏳ 20 条盲测尚未实测。</b><br>
-        操作见 <code>research/blind_test/盲测操作说明.md</code>：先做阶段 A 纯人工并运行 <code>python research/blind_reveal.py</code> 锁定、启封模型建议，
-        再看模型建议复判；填完两张表后运行 <code>python research/blind_test_score.py</code>，再运行 <code>python research/build_report.py</code> 更新本报告。
-        原始记录须截图/拍照留证（含系统时间）。</div>
+    
+    <p class="note"><b>实测信息：</b>2026-12-30 19:20–20:05 线下完成；主评 = 施同学（成员 B），计时/记录/留证 = 邹同学（成员 A）。
+    阶段 A 于 <b>2026-12-30T19:47:09</b> 锁定（20 条），SHA256 复核<b>通过</b>（bf2184e98bd8…）。
+    本次为<b>非严格盲测</b>（主评此前做过公平性审计、见过带标签预测明细），见 <code>research/blind_test/盲测声明_局限与锁定.md</code>。</p>
+    <table class="tbl"><thead><tr><th>对比</th><th>准确率</th><th>Macro-F1</th><th>耗时 / 改判</th></tr></thead><tbody>
+      <tr><td>纯人工（阶段 A，先看题面独立判）</td><td class="num">30.0%（6/20）</td><td class="num">0.251</td>
+          <td>共 1627.2 秒；均值 81.4 秒/条，中位 57.6 秒，剔除首条均值 58.4 秒</td></tr>
+      <tr><td>模型单独（锁死测试集同一模型）</td><td class="num">35.0%（7/20）</td><td class="num">0.351</td>
+          <td>瞬时（推理 &lt; 1 秒）</td></tr>
+      <tr><td>人机结合（阶段 B，看模型建议后复判）</td><td class="num">30.0%（6/20）</td>
+          <td class="num">0.268</td><td>改判 6 条</td></tr>
+    </tbody></table>
+    <p class="note">耗时为页面逐条计时（含思考与点选）；第 1 条 B01 的 517.2 秒含开局准备与规则确认，故均值对首条敏感，另给中位数与剔除首条的均值。</p>
+
+    <h3>6.1 改判明细（6 条，全部改成了模型建议的档位）</h3>
+    <table class="tbl"><thead><tr><th>编号</th><th>领域</th><th>真实档位</th><th>人工初判</th><th>模型预测</th><th>人工复判</th><th>改判方向</th><th>改对？</th></tr></thead>
+    <tbody><tr><td>B04</td><td>科普</td><td>达标</td><td>优质</td><td>待优化</td><td>待优化</td><td>优质→待优化</td><td>否</td></tr><tr><td>B07</td><td>健身</td><td>优质</td><td>待优化</td><td>优质</td><td>优质</td><td>待优化→优质</td><td>是</td></tr><tr><td>B11</td><td>游戏</td><td>优质</td><td>待优化</td><td>达标</td><td>达标</td><td>待优化→达标</td><td>否</td></tr><tr><td>B15</td><td>美食</td><td>待优化</td><td>达标</td><td>优质</td><td>优质</td><td>达标→优质</td><td>否</td></tr><tr><td>B16</td><td>数码</td><td>优质</td><td>达标</td><td>待优化</td><td>待优化</td><td>达标→待优化</td><td>否</td></tr><tr><td>B20</td><td>科普</td><td>达标</td><td>达标</td><td>待优化</td><td>待优化</td><td>达标→待优化</td><td>否</td></tr></tbody></table>
+    <p><b>读法：</b>6 条改判全部跟模型走；其中 <b>5 条改错</b>（B04、B11、B15、B16、B20：B04/B11/B15/B16 初判本来就错、跟模型后仍错；B20 初判正确被带偏），
+    仅 <b>1 条改对</b>（B07，采纳模型建议后由待优化改为优质）。</p>
+
+    <h3>6.2 盲信 / 纠偏案例</h3>
+    <p><b>被模型带偏（初判正确 → 改判跟模型 → 改错）：1 条</b></p><table class='tbl'><thead><tr><th>盲测编号</th><th>领域</th><th>真实档位</th><th>人工初判</th><th>模型预测</th><th>人工复判</th></tr></thead><tbody><tr><td>B20</td><td>科普</td><td>达标</td><td>达标</td><td>待优化</td><td>待优化</td></tr></tbody></table>
+    <p><b>人工纠偏模型（模型判错 → 人工最终判对）：3 条</b></p><table class='tbl'><thead><tr><th>盲测编号</th><th>领域</th><th>真实档位</th><th>人工初判</th><th>模型预测</th><th>人工复判</th></tr></thead><tbody><tr><td>B02</td><td>影视解说</td><td>达标</td><td>达标</td><td>优质</td><td>达标</td></tr><tr><td>B18</td><td>影视解说</td><td>优质</td><td>优质</td><td>待优化</td><td>优质</td></tr><tr><td>B19</td><td>影视解说</td><td>达标</td><td>达标</td><td>待优化</td><td>达标</td></tr></tbody></table>
+    <p><b>采纳模型改对：1 条</b></p><table class='tbl'><thead><tr><th>盲测编号</th><th>领域</th><th>真实档位</th><th>人工初判</th><th>模型预测</th><th>人工复判</th></tr></thead><tbody><tr><td>B07</td><td>健身</td><td>优质</td><td>待优化</td><td>优质</td><td>优质</td></tr></tbody></table>
+    <p><b>跟模型改判但仍错：5 条</b>（含上面被带偏的 1 条）</p>
+
+    <h3>6.3 结论（只作描述性，n=20 每条 5 个百分点）</h3>
+    <p>① <b>模型有帮助、但这次没有把准确率抬上去：</b>纯人工 30.0% → 人机结合 30.0%，模型单独 35.0%，三者差距远小于小样本波动，不能宣称“人机结合更准”；
+    ② <b>模型的主要风险是“让人改错”：</b>6 次改判全部跟模型，改错 5 条、改对仅 1 条；若主评一开始就全信模型，准确率也只有 35.0%；
+    ③ <b>人能挡住模型错误：</b>3 条（B02、B18、B19）模型判错而主评坚持初判且正确；
+    ④ <b>与公平性审计结论一致：</b>模型最高概率多在 0.34–0.72，本就没有高置信样本，只能当“第二位意见”，不能自动定档。</p>
+    <p class="note"><b>局限与流程缺口（照实记录）：</b>① 6 条改判的“改判理由”均为空（网页端理由为选填，实测时未强制），无法还原改判动机，属流程设计缺陷；
+    ② 留证为 2 张完成页截图（19:46:30、20:06:13，含系统时间）+ 2 份逐条作答日志，每 5 条的中间截图未归档；
+    ③ 非严格盲；n=20；20 条按真实档位 7/7/6 配额抽样，不代表测试集整体准确率。</p>
+    
 
     <h2>7　典型错例（20 条）与边界清单</h2>
     <h3>7.1 20 条误报/漏报归类</h3>

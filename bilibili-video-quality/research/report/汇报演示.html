@@ -123,16 +123,24 @@
       <p class="big">动作：疑问/感叹式标题、&gt;20 分钟长视频、≥3 条历史老账号的样本强制进人工复核池（其待优化漏报率 84.6%）。</p>
     </section>
     <section class="slide">
-      <div class="tag">08 · 20 条盲测（现场演示/待实测）</div>
-      <h1>先纯人工 20 条，再看模型建议复判</h1>
-      <div class="pendingbox">
-        <b>流程（见 research/blind_test/盲测操作说明.md）：</b><br>
-        1) 只看标题/时长/时段/领域/历史基准 → 逐条判档 + 计时 + 截图留证；<br>
-        2) 运行 <code>python research/blind_reveal.py</code> → 锁定阶段A（SHA256）并启封模型建议；<br>
-        3) 再看模型建议 → 决定坚持/改判；<br>
-        4) 运行 <code>python research/blind_test_score.py</code> → 生成准确率、耗时、盲信/纠偏案例。
+      <div class="tag">08 · 20 条盲测（2026-12-30 实测完成，非严格盲）</div>
+      <h1>先人工再看模型：准确率没升，改判 6 条错 5 条</h1>
+      <table>
+        <thead><tr><th>对比</th><th class="num">准确率</th><th class="num">Macro-F1</th><th>耗时 / 改判</th></tr></thead>
+        <tbody>
+          <tr><td>纯人工（阶段 A）</td><td class="num">30.0%（6/20）</td><td class="num">0.251</td>
+              <td>均值 81.4 秒/条，中位 57.6 秒</td></tr>
+          <tr><td>模型单独</td><td class="num">35.0%（7/20）</td><td class="num">0.351</td><td>瞬时</td></tr>
+          <tr><td>人机结合（阶段 B 复判）</td><td class="num">30.0%（6/20）</td><td class="num">0.268</td>
+              <td>改判 6 条</td></tr>
+        </tbody>
+      </table>
+      <p>改判 6 条全部跟模型：B04 优质→待优化✗；B07 待优化→优质✓；B11 待优化→达标✗；B15 达标→优质✗；B16 达标→待优化✗；B20 达标→待优化✗</p>
+      <div class="two">
+        <div class="card bad"><b>被模型带偏 1 条</b><p>B20：初判达标（对）→ 模型建议待优化 → 改判待优化（错）。<br>另 4 条初判本来就错，跟模型后仍错。</p></div>
+        <div class="card good"><b>人工挡住模型错误 3 条</b><p>B02、B18、B19：模型判错，主评坚持初判且正确；B07 采纳模型建议后改对。</p></div>
       </div>
-      <p class="big">留证要求：阶段 A 填表截图（带系统时间）或手写拍照；不打开保密答案；结果写进报告第 6 节后才提交。</p>
+      <p class="big">结论：模型只能当“第二位意见”，不能自动定档；结论为描述性（n=20，每条 5 个百分点），非严格盲，6 条改判未填理由。</p>
     </section>
     <section class="slide">
       <div class="tag">09 · 20 条错例与边界</div>

@@ -166,24 +166,56 @@ def blind_html(r: dict) -> str:
         if not lst:
             return "<p>本次未出现。</p>"
         head = "".join(f"<th>{c}</th>" for c in cols)
-        keymap = {"盲测编号": "盲测编号", "真实档位": "真实档位", "人工初判": "人工初判",
-                  "模型预测": "模型预测", "人工复判": "人工复判"}
         body = "".join("<tr>" + "".join(f"<td>{esc(x.get(c, ''))}</td>" for c in cols) + "</tr>" for x in lst)
         return f"<table class='tbl'><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
-    cols = ["盲测编号", "真实档位", "人工初判", "模型预测", "人工复判"]
+
+    cols = ["盲测编号", "领域", "真实档位", "人工初判", "模型预测", "人工复判"]
+    h, m, a = b["human"], b["model"], b["assisted"]
+    ch = b.get("change_details", [])
+    ch_rows = "".join(
+        f"<tr><td>{esc(c['盲测编号'])}</td><td>{esc(c['领域'])}</td><td>{esc(c['真实档位'])}</td>"
+        f"<td>{esc(c['人工初判'])}</td><td>{esc(c['模型预测'])}</td><td>{esc(c['人工复判'])}</td>"
+        f"<td>{esc(c['改判方向'])}</td><td>{'是' if c['改对'] else '否'}</td></tr>" for c in ch)
+    lock = b.get("phase_a_lock") or {}
+    lock_txt = "通过" if lock.get("sha256_matches_now") else "未通过"
+    bt = [c["盲测编号"] for c in b.get("blind_trust_cases", [])]
+    fw = [c["盲测编号"] for c in b.get("followed_model_wrong_cases", [])]
+    ac = [c["盲测编号"] for c in b.get("adopted_model_correct_cases", [])]
+    hc = [c["盲测编号"] for c in b.get("human_corrected_model_cases", [])]
     return f"""
-    <table class="tbl"><thead><tr><th>对比</th><th>准确率</th><th>Macro-F1</th><th>耗时</th></tr></thead><tbody>
-      <tr><td>纯人工（阶段 A）</td><td class="num">{pct(b['human']['accuracy'])}</td><td class="num">{b['human']['macro_f1']:.3f}</td>
-          <td>共 {b['human'].get('total_seconds','-')} 秒，平均 {b['human'].get('avg_seconds','-')} 秒/条</td></tr>
-      <tr><td>模型单独</td><td class="num">{pct(b['model']['accuracy'])}</td><td class="num">{b['model']['macro_f1']:.3f}</td>
+    <p class="note"><b>实测信息：</b>2026-12-30 19:20–20:05 线下完成；主评 = 施同学（成员 B），计时/记录/留证 = 邹同学（成员 A）。
+    阶段 A 于 <b>{esc(str(lock.get('locked_at', '-')))}</b> 锁定（20 条），SHA256 复核<b>{lock_txt}</b>（{esc(str(lock.get('sha256', ''))[:12])}…）。
+    本次为<b>非严格盲测</b>（主评此前做过公平性审计、见过带标签预测明细），见 <code>research/blind_test/盲测声明_局限与锁定.md</code>。</p>
+    <table class="tbl"><thead><tr><th>对比</th><th>准确率</th><th>Macro-F1</th><th>耗时 / 改判</th></tr></thead><tbody>
+      <tr><td>纯人工（阶段 A，先看题面独立判）</td><td class="num">{pct(h['accuracy'])}（6/20）</td><td class="num">{h['macro_f1']:.3f}</td>
+          <td>共 {h.get('total_seconds', '-')} 秒；均值 {h.get('avg_seconds', '-')} 秒/条，中位 {h.get('median_seconds', '-')} 秒，剔除首条均值 {h.get('avg_seconds_excl_first', '-')} 秒</td></tr>
+      <tr><td>模型单独（锁死测试集同一模型）</td><td class="num">{pct(m['accuracy'])}（7/20）</td><td class="num">{m['macro_f1']:.3f}</td>
           <td>瞬时（推理 &lt; 1 秒）</td></tr>
-      <tr><td>人机结合（阶段 B 复判）</td><td class="num">{pct(b['assisted']['accuracy'])}</td>
-          <td class="num">{b['assisted']['macro_f1']:.3f}</td><td>改判 {b['assisted']['changed_count']} 条</td></tr>
+      <tr><td>人机结合（阶段 B，看模型建议后复判）</td><td class="num">{pct(a['accuracy'])}（6/20）</td>
+          <td class="num">{a['macro_f1']:.3f}</td><td>改判 {a['changed_count']} 条</td></tr>
     </tbody></table>
-    <h3>盲信 / 纠偏案例</h3>
-    <p><b>被模型带偏（盲信）：</b>{len(b['blind_trust_cases'])} 条</p>{cases(b['blind_trust_cases'], cols)}
-    <p><b>人工纠偏模型：</b>{len(b['human_corrected_model_cases'])} 条</p>{cases(b['human_corrected_model_cases'], cols)}
-    <p><b>人工自我改对：</b>{len(b['human_self_corrected_cases'])} 条</p>
+    <p class="note">耗时为页面逐条计时（含思考与点选）；第 1 条 B01 的 517.2 秒含开局准备与规则确认，故均值对首条敏感，另给中位数与剔除首条的均值。</p>
+
+    <h3>6.1 改判明细（6 条，全部改成了模型建议的档位）</h3>
+    <table class="tbl"><thead><tr><th>编号</th><th>领域</th><th>真实档位</th><th>人工初判</th><th>模型预测</th><th>人工复判</th><th>改判方向</th><th>改对？</th></tr></thead>
+    <tbody>{ch_rows}</tbody></table>
+    <p><b>读法：</b>6 条改判全部跟模型走；其中 <b>{len(fw)} 条改错</b>（{'、'.join(fw)}：B04/B11/B15/B16 初判本来就错、跟模型后仍错；B20 初判正确被带偏），
+    仅 <b>{len(ac)} 条改对</b>（{'、'.join(ac)}，采纳模型建议后由待优化改为优质）。</p>
+
+    <h3>6.2 盲信 / 纠偏案例</h3>
+    <p><b>被模型带偏（初判正确 → 改判跟模型 → 改错）：{len(b['blind_trust_cases'])} 条</b></p>{cases(b['blind_trust_cases'], cols)}
+    <p><b>人工纠偏模型（模型判错 → 人工最终判对）：{len(b['human_corrected_model_cases'])} 条</b></p>{cases(b['human_corrected_model_cases'], cols)}
+    <p><b>采纳模型改对：{len(b['adopted_model_correct_cases'])} 条</b></p>{cases(b['adopted_model_correct_cases'], cols)}
+    <p><b>跟模型改判但仍错：{len(b['followed_model_wrong_cases'])} 条</b>（含上面被带偏的 {len(bt)} 条）</p>
+
+    <h3>6.3 结论（只作描述性，n=20 每条 5 个百分点）</h3>
+    <p>① <b>模型有帮助、但这次没有把准确率抬上去：</b>纯人工 30.0% → 人机结合 30.0%，模型单独 35.0%，三者差距远小于小样本波动，不能宣称“人机结合更准”；
+    ② <b>模型的主要风险是“让人改错”：</b>6 次改判全部跟模型，改错 {len(fw)} 条、改对仅 {len(ac)} 条；若主评一开始就全信模型，准确率也只有 35.0%；
+    ③ <b>人能挡住模型错误：</b>{len(hc)} 条（{'、'.join(hc)}）模型判错而主评坚持初判且正确；
+    ④ <b>与公平性审计结论一致：</b>模型最高概率多在 0.34–0.72，本就没有高置信样本，只能当“第二位意见”，不能自动定档。</p>
+    <p class="note"><b>局限与流程缺口（照实记录）：</b>① 6 条改判的“改判理由”均为空（网页端理由为选填，实测时未强制），无法还原改判动机，属流程设计缺陷；
+    ② 留证为 2 张完成页截图（19:46:30、20:06:13，含系统时间）+ 2 份逐条作答日志，每 5 条的中间截图未归档；
+    ③ 非严格盲；n=20；20 条按真实档位 7/7/6 配额抽样，不代表测试集整体准确率。</p>
     """
 
 
@@ -236,7 +268,7 @@ def build_report_html(r: dict) -> str:
         <p>{esc(JOB_INFO)}</p>
         <p>{esc(REPO_INFO)}</p>
         <p>复现命令：<code>python research/run_experiment.py</code>（核心指标）</p>
-        <p>报告日期：2026-12-27</p>
+        <p>报告日期：2026-12-30（20 条盲测实测于当日完成）</p>
       </div>
       <div class="callout">
         <b>先说结论：</b>发布前信息（领域、时长、时段、形态、标题文本、账号历史基准）只能做<b>低置信初筛</b>：
@@ -541,9 +573,36 @@ def build_slides_html(r: dict) -> str:
       </tbody></table>
       <p class="big">动作：疑问/感叹式标题、&gt;20 分钟长视频、≥3 条历史老账号的样本强制进人工复核池（其待优化漏报率 84.6%）。</p>
     </section>""")
-    slides.append(f"""
+    _bp = BLIND_DIR / "盲测结果.json"
+    _b = json.loads(_bp.read_text(encoding="utf-8")) if _bp.exists() else None
+    if _b and _b.get("status") == "ok":
+        _h, _m, _a = _b["human"], _b["model"], _b["assisted"]
+        _ch = "；".join(f"{c['盲测编号']} {c['改判方向']}{'✓' if c['改对'] else '✗'}" for c in _b.get("change_details", []))
+        slides.append(f"""
     <section class="slide">
-      <div class="tag">08 · 20 条盲测（现场演示/待实测）</div>
+      <div class="tag">08 · 20 条盲测（2026-12-30 实测完成，非严格盲）</div>
+      <h1>先人工再看模型：准确率没升，改判 6 条错 5 条</h1>
+      <table>
+        <thead><tr><th>对比</th><th class="num">准确率</th><th class="num">Macro-F1</th><th>耗时 / 改判</th></tr></thead>
+        <tbody>
+          <tr><td>纯人工（阶段 A）</td><td class="num">{pct(_h['accuracy'])}（6/20）</td><td class="num">{_h['macro_f1']:.3f}</td>
+              <td>均值 {_h.get('avg_seconds', '-')} 秒/条，中位 {_h.get('median_seconds', '-')} 秒</td></tr>
+          <tr><td>模型单独</td><td class="num">{pct(_m['accuracy'])}（7/20）</td><td class="num">{_m['macro_f1']:.3f}</td><td>瞬时</td></tr>
+          <tr><td>人机结合（阶段 B 复判）</td><td class="num">{pct(_a['accuracy'])}（6/20）</td><td class="num">{_a['macro_f1']:.3f}</td>
+              <td>改判 {_a['changed_count']} 条</td></tr>
+        </tbody>
+      </table>
+      <p>改判 6 条全部跟模型：{_ch}</p>
+      <div class="two">
+        <div class="card bad"><b>被模型带偏 1 条</b><p>B20：初判达标（对）→ 模型建议待优化 → 改判待优化（错）。<br>另 4 条初判本来就错，跟模型后仍错。</p></div>
+        <div class="card good"><b>人工挡住模型错误 3 条</b><p>B02、B18、B19：模型判错，主评坚持初判且正确；B07 采纳模型建议后改对。</p></div>
+      </div>
+      <p class="big">结论：模型只能当“第二位意见”，不能自动定档；结论为描述性（n=20，每条 5 个百分点），非严格盲，6 条改判未填理由。</p>
+    </section>""")
+    else:
+        slides.append("""
+    <section class="slide">
+      <div class="tag">08 · 20 条盲测（待实测）</div>
       <h1>先纯人工 20 条，再看模型建议复判</h1>
       <div class="pendingbox">
         <b>流程（见 research/blind_test/盲测操作说明.md）：</b><br>
@@ -625,24 +684,50 @@ python research/build_report.py        # 重新生成本报告与演示 PDF</div
     <style>{css}</style></head><body>{''.join(slides)}</body></html>"""
 
 
+def _to_pdf_edge_cli(html_path: Path, pdf_path: Path):
+    """无 Playwright 时的兜底：直接用本机 Edge 命令行打印 PDF（页面尺寸/页边距由 HTML 里的 @page 决定）。"""
+    import os
+    import shutil
+    import subprocess
+    cands = [os.environ.get("EDGE_PATH", ""),
+             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+             shutil.which("msedge") or ""]
+    exe = next((c for c in cands if c and Path(c).exists()), None)
+    if not exe:
+        raise RuntimeError("找不到 Microsoft Edge，无法生成 PDF；请安装 Edge 或 pip install playwright")
+    if pdf_path.exists():
+        pdf_path.unlink()
+    cmd = [exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+           f"--print-to-pdf={pdf_path}", html_path.resolve().as_uri()]
+    r = subprocess.run(cmd, capture_output=True, timeout=180)
+    if not pdf_path.exists():
+        raise RuntimeError("Edge 打印 PDF 失败：" + (r.stderr or b"").decode("utf-8", "replace")[:300])
+
+
 def to_pdf(html_path: Path, pdf_path: Path, landscape=False):
-    """用本机 Edge（Playwright）把 HTML 打成 PDF。"""
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", headless=True)
-        page = browser.new_page()
-        page.goto(html_path.resolve().as_uri(), wait_until="load")
-        if landscape:
-            page.pdf(path=str(pdf_path), width="13.333in", height="7.5in",
-                     print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
-        else:
-            page.pdf(path=str(pdf_path), format="A4", print_background=True,
-                     margin={"top": "16mm", "bottom": "16mm", "left": "14mm", "right": "14mm"},
-                     display_header_footer=True,
-                     header_template="<span></span>",
-                     footer_template="<div style='font-size:8px;color:#64748b;width:100%;text-align:center;'>"
-                                     "<span class='pageNumber'></span> / <span class='totalPages'></span></div>")
-        browser.close()
+    """用本机 Edge 把 HTML 打成 PDF：优先 Playwright，缺失或失败时退回 Edge 命令行。"""
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="msedge", headless=True)
+            page = browser.new_page()
+            page.goto(html_path.resolve().as_uri(), wait_until="load")
+            if landscape:
+                page.pdf(path=str(pdf_path), width="13.333in", height="7.5in",
+                         print_background=True, margin={"top": "0", "bottom": "0", "left": "0", "right": "0"})
+            else:
+                page.pdf(path=str(pdf_path), format="A4", print_background=True,
+                         margin={"top": "16mm", "bottom": "16mm", "left": "14mm", "right": "14mm"},
+                         display_header_footer=True,
+                         header_template="<span></span>",
+                         footer_template="<div style='font-size:8px;color:#64748b;width:100%;text-align:center;'>"
+                                         "<span class='pageNumber'></span> / <span class='totalPages'></span></div>")
+            browser.close()
+            return
+    except Exception as e:  # noqa: BLE001
+        print(f"[to_pdf] Playwright 不可用（{type(e).__name__}），改用 Edge 命令行：{html_path.name}")
+    _to_pdf_edge_cli(html_path, pdf_path)
 
 
 def main():
