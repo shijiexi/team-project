@@ -1,0 +1,10 @@
+# 统一文本换行（回应 PR #11 review 第 2 条）：避免再次出现整文件 CRLF/LF 的成对删增
+* text=auto eol=lf
+# 数据与二进制文件不做换行转换
+*.csv -text
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.joblib binary
