@@ -140,17 +140,32 @@ class BilibiliClient:
         raise BilibiliError(f"请求失败（{url}）：{last_error}")
 
     # ---------------------------------------------------------------- 搜索
-    def search_page(self, keyword: str, page: int = 1, order: str = "totalrank") -> list[dict[str, Any]]:
-        """搜索视频，返回当前页的视频条目列表（每页 20 条）。"""
+    def search_page(
+        self,
+        keyword: str,
+        page: int = 1,
+        order: str = "totalrank",
+        pubtime_begin_s: int | None = None,
+        pubtime_end_s: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """搜索视频，返回当前页的视频条目列表（每页 20 条）。
+
+        可选按发布时间区间过滤（Unix 秒，闭区间），用于定向补充某段时间的样本。
+        """
+        params: dict[str, Any] = {
+            "search_type": "video",
+            "keyword": keyword,
+            "page": page,
+            "page_size": 20,
+            "order": order,
+        }
+        if pubtime_begin_s is not None:
+            params["pubtime_begin_s"] = int(pubtime_begin_s)
+        if pubtime_end_s is not None:
+            params["pubtime_end_s"] = int(pubtime_end_s)
         payload = self._get_json(
             "https://api.bilibili.com/x/web-interface/search/type",
-            {
-                "search_type": "video",
-                "keyword": keyword,
-                "page": page,
-                "page_size": 20,
-                "order": order,
-            },
+            params,
         )
         data = payload.get("data") or {}
         result = data.get("result") or []
