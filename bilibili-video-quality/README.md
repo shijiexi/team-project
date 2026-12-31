@@ -67,7 +67,7 @@ python research/build_report_v2.py
 ├─ 00_先看_这是什么有什么用.md         一页读懂：是什么 / 有什么用 / 解决什么 / 怎么读分数
 ├─ README.md / DATA_CARD.md / MODEL_CARD.md
 ├─ 评测与审计报告.pdf                  A4 简明报告（阶梯、混淆矩阵、分组审计、干净测试集、盲测凭证、边界清单）
-├─ 汇报演示_12月31日.pptx / .pdf       浅底大字答辩演示
+├─ 汇报演示_12月31日.pptx              浅底大字答辩演示（PPT 与 PDF 二选一，交 PPT）
 ├─ requirements.txt
 ├─ collect.py / bilibili_client.py / config.py / expand_collect.py   数据采集脚本（10,000 条）
 ├─ data/bilibili_videos.csv            原始公开元数据（10,000 行）
@@ -84,7 +84,7 @@ python research/build_report_v2.py
    ├─ fairness/                        分组公平性审计.md/.json 与 5 张审计表
    ├─ error_review/                    测试集全部预测明细.csv、错例候选.csv、错例与边界清单.md
    ├─ blind_test/                      20 条匿名样本、阶段 A/B 记录表、锁定凭证、启封建议、盲测结果、证据/（20 张阶段 A 过程照 + 日志）
-   └─ report/                          评测与审计报告.pdf、汇报演示_12月31日.pdf
+   └─ report/                          评测与审计报告.pdf
 ```
 
 ## 5. 交付文档索引
@@ -92,7 +92,7 @@ python research/build_report_v2.py
 - 一页导读：`00_先看_这是什么有什么用.md`
 - 数据卡：`DATA_CARD.md` ｜ 模型卡：`MODEL_CARD.md`
 - 报告：`评测与审计报告.pdf`（含阶梯对照、混淆矩阵、分组审计、干净测试集自测、20 条盲测原始凭证、边界清单）
-- 演示：`汇报演示_12月31日.pptx`（同步 PDF）
+- 演示：`汇报演示_12月31日.pptx`
 - 盲测证据：`research/blind_test/`（两阶段记录表、锁定凭证、答题日志、20 张阶段 A 过程照与索引）
 - 错例与边界：`research/error_review/错例与边界清单.md`
 - 锁定测试集：`research/clean_testset/锁定测试集_说明.md`
