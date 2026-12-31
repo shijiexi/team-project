@@ -65,7 +65,7 @@ python research/build_report_v2.py
 ```
 第四组_视频发布前潜力初筛_分类器建模与评测/
 ├─ 00_先看_这是什么有什么用.md         一页读懂：是什么 / 有什么用 / 解决什么 / 怎么读分数
-├─ README.md / DATA_CARD.md / MODEL_CARD.md
+├─ README.md / DATA_CARD.md / MODEL_CARD.md / REFORMS精简自查清单.md
 ├─ 评测与审计报告.pdf                  A4 简明报告（阶梯、混淆矩阵、分组审计、干净测试集、盲测凭证、边界清单）
 ├─ 汇报演示_12月31日.pptx              浅底大字答辩演示（PPT 与 PDF 二选一，交 PPT）
 ├─ requirements.txt
@@ -90,7 +90,7 @@ python research/build_report_v2.py
 ## 5. 交付文档索引
 
 - 一页导读：`00_先看_这是什么有什么用.md`
-- 数据卡：`DATA_CARD.md` ｜ 模型卡：`MODEL_CARD.md`
+- 数据卡：`DATA_CARD.md` ｜ 模型卡：`MODEL_CARD.md` ｜ 自查清单：`REFORMS精简自查清单.md`
 - 报告：`评测与审计报告.pdf`（含阶梯对照、混淆矩阵、分组审计、干净测试集自测、20 条盲测原始凭证、边界清单）
 - 演示：`汇报演示_12月31日.pptx`
 - 盲测证据：`research/blind_test/`（两阶段记录表、锁定凭证、答题日志、20 张阶段 A 过程照与索引）
