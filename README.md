@@ -1,65 +1,48 @@
 # team-project
 
-**shijiexi 与 Zxz124 的协作项目**：分工、任务与进度都在这里。
+**第四组（邹贤竹 @Zxz124 · 施杰熙 @shijiexi）课程作业仓库**：B 站视频「发布前潜力初筛」三档分类器（待优化 / 达标 / 优质）。
 
-## 项目内容
+> 只有发布前信息（领域、时长、计划发布时间、内容形态、标题、账号历史基准）→ 判断发布后相对**自身历史基准**的互动效率档位；低置信自动转人工，不预测爆款、不自动审批。发布后的点赞/评论/收藏/转发**只用于打标签，不进特征**。
 
-| 目录 | 说明 |
-| --- | --- |
-| [`bilibili-video-quality/`](bilibili-video-quality/) | 视界诊断 · B站视频内容质量诊断器（优质 / 达标 / 待优化）——课程作业，网页版 + 终端版，说明见目录内 [README](bilibili-video-quality/README.md) 与 [使用说明](bilibili-video-quality/使用说明_先看我.txt) |
+## 项目在哪里
 
-> 运行方式：电脑装好 Python 3.10+，进入 `bilibili-video-quality/` 双击 `start-cli.bat`（终端版）或 `start.bat`（网页版），首次运行会自动建环境、装依赖、训练模型。
+完整交付内容在 [`bilibili-video-quality/`](bilibili-video-quality/) 目录：
 
+- 先读 [`bilibili-video-quality/00_先看_这是什么有什么用.md`](bilibili-video-quality/00_先看_这是什么有什么用.md)（一页讲清是什么 / 有什么用 / 解决什么 / 怎么读分数）
+- 复现命令、口径速览与结果见 [`bilibili-video-quality/README.md`](bilibili-video-quality/README.md)
+- 数据卡 [`DATA_CARD.md`](bilibili-video-quality/DATA_CARD.md) ｜ 模型卡 [`MODEL_CARD.md`](bilibili-video-quality/MODEL_CARD.md)
+- 报告 [`评测与审计报告.pdf`](bilibili-video-quality/评测与审计报告.pdf) ｜ 答辩演示 [`汇报演示_12月31日.pptx`](bilibili-video-quality/汇报演示_12月31日.pptx)
+
+一键复现（Python 3.10+）：
+
+```bash
+cd bilibili-video-quality
+python -m pip install -r requirements.txt
+python research/run_experiment.py      # 主实验：三档阶梯对照、代价阈值、分组审计、错例导出
+python research/evaluate_testset.py    # 锁定干净测试集 800 条自测（先验 SHA256）
+```
 
 ## 成员与分工
 
-| 成员 | GitHub | 角色 | 主要负责 | 交付物 |
-| --- | --- | --- | --- | --- |
-| 施同学 | @shijiexi | 项目负责人 · 仓库维护 | 统筹进度、仓库与权限管理、最终合并 | 任务看板、最终提交 |
-| 邹同学 | @Zxz124 | 协作成员 | 待填（示例：资料调研 / 文档撰写 / 部分代码） | 待填 |
+| 成员 | GitHub | 分工 |
+|---|---|---|
+| 邹贤竹 | @Zxz124 | 数据采集与扩样（10,000 条）、标签口径（E / 历史基准 / 阈值 / 7 天观察窗）、防泄漏切分、锁定干净测试集规则与抽样、错例与边界清单、报告统稿 |
+| 施杰熙 | @shijiexi | 建模与阶梯评测、代价阈值、分组公平性审计与 bootstrap / 校准、20 条盲测流程与原始凭证、GitHub 仓库与 PR 互审 |
 
-> 上表是起点，随时按实际安排改。分工改动直接提 PR 或开 Issue 说一声。
+## 最终口径（2026-12-31 答辩后修订）
 
-## 任务怎么分
+| 项 | 数值 |
+|---|---|
+| 原始采集 | 8 领域 × 1,250 = **10,000 条** → 满 7 天观察窗 8,661 → 有效 8,586 |
+| 切分 | 按发布时间：训练 5,077（< 2026-11-01）/ 锁死测试 3,509（≥ 2026-11-01），按作者 GroupKFold(5) 做开发验证 |
+| 三档阶梯（测试集） | 多数类 44.77% / 0.2062 → 仅上下文（RF）46.59% / 0.4484 → 上下文+标题文本（LR C=0.3）**46.54% / 0.4626** |
+| 锁定干净测试集（800 条，SHA256 冻结） | 准确率 **47.75%** / Macro-F1 **0.4785**（多数类 39.75%） |
+| 低置信转人工 | `max p < 0.45` 占 32.4%，自动区准确率 51.5% → 只能分流，不能自动审批 |
 
-- **一个任务 = 一个 Issue**：在 [Issues](https://github.com/shijiexi/team-project/issues) 里新建，右侧 **Assignees** 认领负责人，**Labels** 标类型（`文档` `代码` `调研` `设计` `测试`），**Projects** 选 `团队分工看板`。
-- **看板四列**：`待办` → `进行中` → `待审核` → `已完成`。做完了自己拖到「待审核」，对方看过再拖到「已完成」。
-- **粒度**：一个 Issue 控制在半天到两天能做完；太大的拆成子任务。
+结论如实写：只用发布前信息时准确率只比“恒判达标”高 1.77 个百分点；干净测试集也只比全量高 1.2 个百分点——**瓶颈是发布前信号弱，不是数据脏；85 分在该口径下不现实，不造假、不换阈值、不上发布后特征。**
 
-## 代码协作约定
+## 协作方式
 
-1. **不直接推 `main`**：`main` 已开启保护，所有改动必须走 PR，且至少 1 人 Approve。
-2. **每人拉自己的分支**：`feat/xxx`（新功能）、`fix/xxx`（修问题）、`docs/xxx`（文档），建议带上名字缩写，如 `feat/zxz-data-clean`、`docs/sjx-readme`。
-3. **开工前先同步**：`git checkout main && git pull`，再切分支；每天收工前推一次分支，别攒大提交。
-4. **PR 写明做了什么、怎么验证**；作者不能审批自己的 PR，所以由对方点 **Approve** 后再 **Merge**（建议选 Squash and merge）。
-5. **提交信息**：`feat: 新增数据清洗脚本`、`docs: 补充分工说明`、`fix: 修正统计口径`。
-
-```bash
-# 首次
-git clone https://github.com/shijiexi/team-project.git
-cd team-project
-
-# 日常
-git checkout main && git pull
-git checkout -b feat/你的任务名
-# ... 写东西 ...
-git add .
-git commit -m "feat: 说明这次改了什么"
-git push -u origin feat/你的任务名
-# 然后去 GitHub 点 Compare & pull request，Reviewers 选对方
-```
-
-## 权限说明
-
-| 账号 | 仓库权限 | 能做什么 |
-| --- | --- | --- |
-| @shijiexi | Admin | 全部，含仓库设置与协作者管理 |
-| @Zxz124 | Write | 推分支、开/审 PR、管理 Issue、看板与标签；不能删仓库、不能改协作者 |
-
-## 目录约定（可按项目需要增删）
-
-| 路径 | 用途 | 负责人 |
-| --- | --- | --- |
-| `docs/` | 文档、调研、会议记录 | 待定 |
-| `src/` | 代码 | 待定 |
-| `.github/` | 协作配置（CODEOWNERS 等） | @shijiexi |
+- 任务用 [Issues](https://github.com/shijiexi/team-project/issues) 跟踪，改动走 PR、双方互审后合入 `main`。
+- 答辩后修订按 [Issue #10](https://github.com/shijiexi/team-project/issues/10) 执行：分支 `fix/post-defense-revision`，逐条记录在 [`bilibili-video-quality/答辩反馈与修订记录.md`](bilibili-video-quality/答辩反馈与修订记录.md)。
+- 数据仅用于课程学习与研究；脱敏表不含作者名 / ID / BV / 链接 / 原始计数，禁止重新识别作者或用于招聘、信贷等高风险决策。

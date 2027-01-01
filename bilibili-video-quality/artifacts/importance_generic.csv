@@ -1,9 +1,0 @@
-﻿feature,name,importance,std
-favorite_rate,收藏率,0.2016,0.01424
-comment_rate,评论率,0.14401,0.01282
-like_rate,点赞率,0.12012,0.01322
-share_rate,转发率,0.09296,0.01401
-danmaku_rate,弹幕率,0.01389,0.00477
-log_favorite,收藏量（对数）,0.00829,0.00525
-log_like,点赞量（对数）,0.0071,0.00346
-coin_rate,投币率,0.00596,0.00765
